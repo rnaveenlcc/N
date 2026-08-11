@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naveens Tea Kadai — Billing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  :root{
+    --espresso:#3D2B22;
+    --espresso-light:#5A4132;
+    --amber:#C4791F;
+    --amber-light:#E3A857;
+    --leaf:#4A5D3A;
+    --leaf-light:#6B8555;
+    --paper:#FBF6EC;
+    --paper-dark:#F1E7D4;
+    --red:#B0463C;
+    --ink:#2B1F17;
+    --line:#DDD0B8;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--espresso);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(196,121,31,0.08), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(74,93,58,0.10), transparent 40%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:20px;
+  }
+
+  header{
+    max-width:1100px;
+    margin:0 auto 20px auto;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    color:var(--paper);
+    padding:0 4px;
+  }
+
+  header h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(1.6rem, 3vw, 2.3rem);
+    letter-spacing:0.3px;
+  }
+  header h1 span{color:var(--amber-light); font-style:italic; font-weight:500;}
+
+  header .tagline{
+    font-size:0.8rem;
+    color:var(--paper-dark);
+    opacity:0.7;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+
+  .tabs{
+    max-width:1100px;
+    margin:0 auto 16px auto;
+    display:flex;
+    gap:8px;
+  }
+  .tab-btn{
+    font-family:'Inter';
+    font-weight:600;
+    font-size:0.85rem;
+    padding:9px 18px;
+    border-radius:999px;
+    border:1px solid rgba(251,246,236,0.25);
+    background:transparent;
+    color:var(--paper-dark);
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .tab-btn.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:var(--espresso);
+  }
+  .tab-btn:hover:not(.active){border-color:var(--amber-light); color:var(--amber-light);}
+
+  .app-grid{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:800px){ .app-grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--paper);
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  }
+
+  .panel h2{
+    font-family:'Fraunces', serif;
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--espresso);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(130px,1fr));
+    gap:10px;
+  }
+
+  .menu-item{
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 10px;
+    cursor:pointer;
+    text-align:left;
+    transition:all 0.12s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .menu-item:hover{
+    border-color:var(--amber);
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(196,121,31,0.25);
+  }
+  .menu-item:active{transform:translateY(0px) scale(0.98);}
+  .menu-item .name{
+    font-weight:600;
+    font-size:0.92rem;
+    color:var(--espresso);
+    display:block;
+    margin-bottom:5px;
+  }
+  .menu-item .price{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--leaf);
+    font-weight:600;
+  }
+
+  /* Receipt panel */
+  .receipt-wrap{
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    position:relative;
+    overflow:hidden;
+  }
+  .receipt{
+    padding:22px 20px 10px 20px;
+  }
+  .receipt-head{
+    text-align:center;
+    border-bottom:1px dashed var(--line);
+    padding-bottom:12px;
+    margin-bottom:12px;
+  }
+  .receipt-head .shop{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.3rem;
+    color:var(--espresso);
+  }
+  .receipt-head .sub{
+    font-size:0.72rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-top:2px;
+  }
+  .receipt-meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    color:var(--espresso-light);
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+
+  .bill-items{
+    min-height:80px;
+    max-height:260px;
+    overflow-y:auto;
+    margin-bottom:8px;
+  }
+  .bill-empty{
+    text-align:center;
+    color:#B5A489;
+    font-size:0.85rem;
+    padding:30px 0;
+    font-style:italic;
+  }
+  .bill-row{
+    display:grid;
+    grid-template-columns:1fr auto auto auto;
+    align-items:center;
+    gap:8px;
+    padding:7px 0;
+    border-bottom:1px dotted var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.82rem;
+  }
+  .bill-row .iname{
+    font-family:'Inter';
+    font-weight:500;
+    color:var(--ink);
+    font-size:0.85rem;
+  }
+  .qty-ctrl{
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .qty-ctrl button{
+    width:20px; height:20px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    background:var(--paper-dark);
+    color:var(--espresso);
+    font-weight:700;
+    cursor:pointer;
+    font-size:0.75rem;
+    line-height:1;
+  }
+  .qty-ctrl button:hover{background:var(--amber-light); color:white;}
+  .bill-row .amt{font-weight:600; color:var(--espresso); min-width:55px; text-align:right;}
+  .bill-row .rm{
+    color:var(--red);
+    cursor:pointer;
+    font-size:0.9rem;
+    opacity:0.6;
+  }
+  .bill-row .rm:hover{opacity:1;}
+
+  .totals{
+    border-top:1px dashed var(--line);
+    padding-top:10px;
+    margin-top:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+  }
+  .totals .line{
+    display:flex;
+    justify-content:space-between;
+    padding:3px 0;
+    color:var(--espresso-light);
+  }
+  .totals .grand{
+    display:flex;
+    justify-content:space-between;
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--espresso);
+    padding-top:8px;
+    margin-top:6px;
+    border-top:1px solid var(--line);
+  }
+
+  .tax-toggle{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.78rem;
+    color:var(--espresso-light);
+    margin:8px 0;
+  }
+  .tax-toggle input{accent-color:var(--amber);}
+
+  .receipt-foot{
+    text-align:center;
+    font-size:0.7rem;
+    color:#B5A489;
+    padding:12px 0 6px 0;
+    border-top:1px dashed var(--line);
+    margin-top:10px;
+    letter-spacing:0.5px;
+  }
+
+  /* perforated edge */
+  .perforation{
+    height:14px;
+    background:
+      radial-gradient(circle at 10px 0, var(--espresso) 7px, transparent 7.5px) repeat-x;
+    background-size:20px 14px;
+    margin-top:-1px;
+  }
+
+  .actions{
+    display:flex;
+    gap:8px;
+    padding:14px 20px 20px 20px;
+  }
+  .btn{
+    flex:1;
+    padding:11px;
+    border-radius:9px;
+    border:none;
+    font-weight:600;
+    font-size:0.85rem;
+    cursor:pointer;
+    transition:all 0.15s ease;
+    font-family:'Inter';
+  }
+  .btn-primary{background:var(--leaf); color:white;}
+  .btn-primary:hover{background:var(--leaf-light);}
+  .btn-secondary{background:transparent; color:var(--espresso-light); border:1px solid var(--line);}
+  .btn-secondary:hover{border-color:var(--red); color:var(--red);}
+
+  /* History */
+  .history-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px dotted var(--line);
+    font-size:0.85rem;
+  }
+  .history-row .hmeta{color:var(--espresso-light); font-size:0.75rem; font-family:'JetBrains Mono', monospace;}
+  .history-row .hamt{font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--leaf);}
+  .history-summary{
+    background:var(--paper-dark);
+    border-radius:10px;
+    padding:14px;
+    margin-bottom:16px;
+    display:flex;
+    justify-content:space-around;
+    text-align:center;
+  }
+  .history-summary .stat b{
+    display:block;
+    font-family:'Fraunces', serif;
+    font-size:1.4rem;
+    color:var(--leaf);
+  }
+  .history-summary .stat span{font-size:0.7rem; color:var(--espresso-light); text-transform:uppercase; letter-spacing:0.5px;}
+
+  /* Admin */
+  .admin-row{
+    display:grid;
+    grid-template-columns:1fr 100px 40px;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .admin-row input{
+    padding:8px 10px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    font-family:'Inter';
+    font-size:0.85rem;
+    background:white;
+  }
+  .admin-row input[type=number]{font-family:'JetBrains Mono', monospace;}
+  .admin-row .del{
+    background:none; border:none; color:var(--red); cursor:pointer; font-size:1.1rem;
+  }
+  .add-item-btn{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1.5px dashed var(--amber);
+    background:transparent;
+    color:var(--amber);
+    font-weight:600;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  .add-item-btn:hover{background:rgba(196,121,31,0.08);}
+
+  .upi-section{
+    border-top:1px dashed var(--line);
+    margin-top:10px;
+    padding-top:14px;
+    text-align:center;
+  }
+  .upi-section .upi-label{
+    font-size:0.72rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:8px;
+  }
+  .upi-section img{
+    width:150px; height:150px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:white;
+    padding:6px;
+  }
+  .upi-section .upi-amt{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:var(--espresso);
+    margin-top:8px;
+    font-size:0.95rem;
+  }
+  .upi-section .upi-id{
+    font-size:0.7rem;
+    color:var(--espresso-light);
+    margin-top:2px;
+  }
+  .upi-missing{
+    font-size:0.78rem;
+    color:var(--espresso-light);
+    font-style:italic;
+    padding:6px 0;
+  }
+  .upi-missing a{color:var(--amber); cursor:pointer; text-decoration:underline;}
+
+  .settings-row{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:16px;
+  }
+  .settings-row label{
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--espresso);
+  }
+  .settings-row input{
+    padding:9px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.9rem;
+    background:white;
+  }
+  .settings-hint{
+    font-size:0.72rem;
+    color:var(--espresso-light);
+    margin-top:-2px;
+  }
+
+  .qr-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(61,43,34,0.75);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+  }
+  .qr-card{
+    background:var(--paper);
+    border-radius:16px;
+    padding:28px 26px 24px 26px;
+    text-align:center;
+    max-width:320px;
+    width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  .qr-card .shop{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.2rem;
+    color:var(--espresso);
+    margin-bottom:2px;
+  }
+  .qr-card .bno{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--espresso-light);
+    margin-bottom:14px;
+  }
+  .qr-card .saved-tag{
+    display:inline-block;
+    background:var(--leaf);
+    color:white;
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  .qr-card .newbill-btn{
+    width:100%;
+    margin-top:18px;
+    padding:12px;
+    border-radius:9px;
+    border:none;
+    background:var(--leaf);
+    color:white;
+    font-weight:600;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+  .qr-card .newbill-btn:hover{background:var(--leaf-light);}
+
+  .hidden{display:none !important;}
+
+  /* Print styles */
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{
+      position:absolute; top:0; left:0; width:100%;
+      box-shadow:none; border-radius:0;
+    }
+    .actions, .perforation{display:none;}
+    body{background:white; padding:0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Naveens <span>Tea Kadai</span></h1>
+    <div class="tagline">Billing Counter</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="bill">Billing</button>
+  <button class="tab-btn" data-tab="history">Sales History</button>
+  <button class="tab-btn" data-tab="admin">Menu Settings</button>
+</div>
+
+<!-- BILLING TAB -->
+<div id="tab-bill" class="app-grid">
+  <div class="panel">
+    <h2>Menu</h2>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <div class="receipt-wrap" id="printArea">
+    <div class="receipt">
+      <div class="receipt-head">
+        <div class="shop">Naveens Tea Kadai</div>
+        <div class="sub">Fresh Chai · Snacks · Daily</div>
+      </div>
+      <div class="receipt-meta">
+        <span id="billDate"></span>
+        <span id="billNo"></span>
+      </div>
+
+      <div class="bill-items" id="billItems">
+        <div class="bill-empty">Tap a menu item to start the bill</div>
+      </div>
+
+      <label class="tax-toggle">
+        <input type="checkbox" id="taxToggle"> Apply 5% GST
+      </label>
+
+      <div class="totals">
+        <div class="line"><span>Subtotal</span><span id="subtotalVal">₹0.00</span></div>
+        <div class="line hidden" id="taxLine"><span>GST (5%)</span><span id="taxVal">₹0.00</span></div>
+        <div class="grand"><span>Total</span><span id="totalVal">₹0.00</span></div>
+      </div>
+
+      <div class="upi-section" id="upiSection"></div>
+
+      <div class="receipt-foot">Thank you, visit again!</div>
+    </div>
+    <div class="perforation"></div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="clearBtn">Clear</button>
+      <button class="btn btn-primary" id="saveBtn">Save &amp; Show QR</button>
+    </div>
+  </div>
+</div>
+
+<div class="qr-overlay hidden" id="qrOverlay">
+  <div class="qr-card">
+    <div class="saved-tag">Bill Saved ✓</div>
+    <div class="shop">Naveens Tea Kadai</div>
+    <div class="bno" id="overlayBillNo">Bill #1</div>
+    <div class="upi-section" id="overlayUpiSection" style="border:none; margin:0; padding:0;"></div>
+    <button class="newbill-btn" id="newBillBtn">Start New Bill</button>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" class="app-grid hidden" style="grid-template-columns:1fr;">
+  <div class="panel">
+    <h2>Sales History</h2>
+    <div class="history-summary">
+      <div class="stat"><b id="todayCount">0</b><span>Bills Today</span></div>
+      <div class="stat"><b id="todayTotal">₹0</b><span>Today's Sales</span></div>
+      <div class="stat"><b id="allTotal">₹0</b><span>All-Time Sales</span></div>
+    </div>
+    <div id="historyList"></div>
+    <button class="btn btn-secondary" id="clearHistoryBtn" style="margin-top:14px; width:100%;">Clear History</button>
+  </div>
+</div>
+
+<!-- ADMIN TAB -->
+<div id="tab-admin" class="app-grid hidden" style="grid-template-columns:1fr;">
+  <div class="panel">
+    <h2>Payment Settings</h2>
+    <div class="settings-row">
+      <label>UPI ID (for QR payments)</label>
+      <input type="text" id="upiIdInput" placeholder="e.g. naveensteakadai@okhdfcbank">
+      <div class="settings-hint">Enter your shop's UPI ID to show a scannable pay-by-QR code on every bill.</div>
+    </div>
+    <div class="settings-row">
+      <label>Payee Name (shown to customer)</label>
+      <input type="text" id="upiNameInput" placeholder="Naveens Tea Kadai">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Edit Menu Items</h2>
+    <div id="adminList"></div>
+    <button class="add-item-btn" id="addItemBtn">+ Add Menu Item</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_MENU = [
+    {id:1, name:"Tea", price:10},
+    {id:2, name:"Coffee", price:15},
+    {id:3, name:"Masala Chai", price:15},
+    {id:4, name:"Samosa", price:15},
+    {id:5, name:"Vada", price:12},
+    {id:6, name:"Bun", price:20},
+    {id:7, name:"Biscuit", price:10},
+    {id:8, name:"Bajji", price:15},
+  ];
+
+  let menu = JSON.parse(localStorage.getItem('teaKadai_menu') || 'null') || DEFAULT_MENU;
+  let bill = {}; // id -> {item, qty}
+  let history = JSON.parse(localStorage.getItem('teaKadai_history') || '[]');
+  let billCounter = parseInt(localStorage.getItem('teaKadai_billCounter') || '1');
+  let upiId = localStorage.getItem('teaKadai_upiId') || '107424648000019@cnrb';
+  let upiName = localStorage.getItem('teaKadai_upiName') || 'Lohit Computer Centre';
+
+  function saveMenu(){ localStorage.setItem('teaKadai_menu', JSON.stringify(menu)); }
+  function saveHistory(){ localStorage.setItem('teaKadai_history', JSON.stringify(history)); }
+  function fmt(n){ return '₹' + n.toFixed(2); }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.app-grid').forEach(g=>g.classList.add('hidden'));
+      document.getElementById('tab-'+btn.dataset.tab).classList.remove('hidden');
+      if(btn.dataset.tab==='history') renderHistory();
+      if(btn.dataset.tab==='admin') renderAdmin();
+    });
+  });
+
+  // ---------- Menu rendering ----------
+  function renderMenu(){
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+    menu.forEach(item=>{
+      const el = document.createElement('button');
+      el.className = 'menu-item';
+      el.innerHTML = `<span class="name">${item.name}</span><span class="price">${fmt(item.price)}</span>`;
+      el.addEventListener('click', ()=> addToBill(item));
+      grid.appendChild(el);
+    });
+  }
+
+  function addToBill(item){
+    if(!bill[item.id]) bill[item.id] = {item, qty:0};
+    bill[item.id].qty += 1;
+    renderBill();
+  }
+
+  function renderBill(){
+    const container = document.getElementById('billItems');
+    const rows = Object.values(bill);
+    if(rows.length===0){
+      container.innerHTML = '<div class="bill-empty">Tap a menu item to start the bill</div>';
+    } else {
+      container.innerHTML = '';
+      rows.forEach(({item, qty})=>{
+        const row = document.createElement('div');
+        row.className = 'bill-row';
+        row.innerHTML = `
+          <span class="iname">${item.name}</span>
+          <span class="qty-ctrl">
+            <button data-act="dec">−</button>
+            <span>${qty}</span>
+            <button data-act="inc">+</button>
+          </span>
+          <span class="amt">${fmt(item.price*qty)}</span>
+          <span class="rm">✕</span>
+        `;
+        row.querySelector('[data-act=inc]').addEventListener('click', ()=>{bill[item.id].qty++; renderBill();});
+        row.querySelector('[data-act=dec]').addEventListener('click', ()=>{
+          bill[item.id].qty--;
+          if(bill[item.id].qty<=0) delete bill[item.id];
+          renderBill();
+        });
+        row.querySelector('.rm').addEventListener('click', ()=>{ delete bill[item.id]; renderBill(); });
+        container.appendChild(row);
+      });
+    }
+    updateTotals();
+  }
+
+  function updateTotals(){
+    const subtotal = Object.values(bill).reduce((s,{item,qty})=>s+item.price*qty,0);
+    const taxOn = document.getElementById('taxToggle').checked;
+    const tax = taxOn ? subtotal*0.05 : 0;
+    const total = subtotal+tax;
+    document.getElementById('subtotalVal').textContent = fmt(subtotal);
+    document.getElementById('taxVal').textContent = fmt(tax);
+    document.getElementById('taxLine').classList.toggle('hidden', !taxOn);
+    document.getElementById('totalVal').textContent = fmt(total);
+  }
+
+  function renderUpiQr(total, sectionId){
+    sectionId = sectionId || 'upiSection';
+    const section = document.getElementById(sectionId);
+    if(total<=0){ section.innerHTML=''; return; }
+    if(!upiId){
+      section.innerHTML = `<div class="upi-missing">Add a UPI ID in <a data-goto-admin>Menu Settings</a> to show a pay-by-QR code here.</div>`;
+      const link = section.querySelector('[data-goto-admin]');
+      if(link) link.addEventListener('click', ()=> document.querySelector('.tab-btn[data-tab=admin]').click());
+      return;
+    }
+    const amt = total.toFixed(2);
+    const note = encodeURIComponent('Bill #' + billCounter);
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName||'Tea Kadai')}&am=${amt}&cu=INR&tn=${note}`;
+    const encoded = encodeURIComponent(upiUrl);
+    const primarySrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encoded}`;
+    const fallbackSrc = `https://quickchart.io/qr?text=${encoded}&size=180`;
+
+    section.innerHTML = `
+      <div class="upi-label">Scan to Pay</div>
+      <a href="${upiUrl}"><img id="upiQrImg" src="${primarySrc}" alt="UPI QR code"></a>
+      <div class="upi-amt">${fmt(total)}</div>
+      <div class="upi-id" id="upiIdText">${upiId}</div>
+    `;
+
+    const img = section.querySelector('#upiQrImg');
+    let triedFallback = false;
+    img.addEventListener('error', ()=>{
+      if(!triedFallback){
+        triedFallback = true;
+        img.src = fallbackSrc;
+      } else {
+        // both QR image sources failed — show a manual pay fallback instead
+        section.innerHTML = `
+          <div class="upi-label">Pay via UPI</div>
+          <div class="upi-missing">Couldn't load the QR image (needs internet access). Ask the customer to pay manually to:</div>
+          <div class="upi-amt" style="margin-top:6px;">${fmt(total)}</div>
+          <div class="upi-id">${upiId}</div>
+          <a href="${upiUrl}" class="btn btn-secondary" style="display:inline-block; margin-top:8px; text-decoration:none;">Open in UPI App</a>
+        `;
+      }
+    });
+  }
+  document.getElementById('taxToggle').addEventListener('change', updateTotals);
+
+  function setBillMeta(){
+    const now = new Date();
+    document.getElementById('billDate').textContent = now.toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'});
+    document.getElementById('billNo').textContent = 'Bill #' + billCounter;
+  }
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    bill = {};
+    document.getElementById('taxToggle').checked = false;
+    renderBill();
+    setBillMeta();
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', ()=>{
+    const rows = Object.values(bill);
+    if(rows.length===0){ alert('Add at least one item to the bill first.'); return; }
+    const subtotal = rows.reduce((s,{item,qty})=>s+item.price*qty,0);
+    const taxOn = document.getElementById('taxToggle').checked;
+    const tax = taxOn ? subtotal*0.05 : 0;
+    const total = subtotal+tax;
+
+    // 1. Save the bill to history first
+    const savedBillNo = billCounter;
+    history.push({
+      billNo: savedBillNo,
+      date: new Date().toISOString(),
+      items: rows.map(({item,qty})=>({name:item.name, price:item.price, qty})),
+      subtotal, tax, total
+    });
+    saveHistory();
+    billCounter++;
+    localStorage.setItem('teaKadai_billCounter', billCounter);
+
+    // 2. Show only the QR overlay for payment
+    document.getElementById('overlayBillNo').textContent = 'Bill #' + savedBillNo;
+    renderUpiQr(total, 'overlayUpiSection');
+    document.getElementById('qrOverlay').classList.remove('hidden');
+
+    // 3. Reset the bill underneath so it's ready for the next order
+    bill = {};
+    document.getElementById('taxToggle').checked = false;
+    renderBill();
+    setBillMeta();
+  });
+
+  document.getElementById('newBillBtn').addEventListener('click', ()=>{
+    document.getElementById('qrOverlay').classList.add('hidden');
+    document.getElementById('overlayUpiSection').innerHTML = '';
+  });
+
+  // ---------- History ----------
+  function renderHistory(){
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    if(history.length===0){
+      list.innerHTML = '<div class="bill-empty">No sales recorded yet</div>';
+    } else {
+      [...history].reverse().forEach(h=>{
+        const d = new Date(h.date);
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        row.innerHTML = `
+          <div>
+            <div>Bill #${h.billNo} — ${h.items.length} item(s)</div>
+            <div class="hmeta">${d.toLocaleString('en-IN',{dateStyle:'medium', timeStyle:'short'})}</div>
+          </div>
+          <div class="hamt">${fmt(h.total)}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+    const today = new Date().toDateString();
+    const todaysBills = history.filter(h=> new Date(h.date).toDateString()===today);
+    document.getElementById('todayCount').textContent = todaysBills.length;
+    document.getElementById('todayTotal').textContent = fmt(todaysBills.reduce((s,h)=>s+h.total,0));
+    document.getElementById('allTotal').textContent = fmt(history.reduce((s,h)=>s+h.total,0));
+  }
+
+  document.getElementById('clearHistoryBtn').addEventListener('click', ()=>{
+    if(confirm('Clear all sales history? This cannot be undone.')){
+      history = [];
+      saveHistory();
+      renderHistory();
+    }
+  });
+
+  // ---------- Admin ----------
+  function renderAdmin(){
+    const list = document.getElementById('adminList');
+    list.innerHTML = '';
+    menu.forEach((item, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'admin-row';
+      row.innerHTML = `
+        <input type="text" value="${item.name}" data-idx="${idx}" data-field="name">
+        <input type="number" value="${item.price}" min="0" step="0.5" data-idx="${idx}" data-field="price">
+        <button class="del" data-idx="${idx}">✕</button>
+      `;
+      row.querySelector('[data-field=name]').addEventListener('input', e=>{
+        menu[idx].name = e.target.value; saveMenu(); renderMenu();
+      });
+      row.querySelector('[data-field=price]').addEventListener('input', e=>{
+        menu[idx].price = parseFloat(e.target.value)||0; saveMenu(); renderMenu();
+      });
+      row.querySelector('.del').addEventListener('click', ()=>{
+        menu.splice(idx,1); saveMenu(); renderMenu(); renderAdmin();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  const upiIdInput = document.getElementById('upiIdInput');
+  const upiNameInput = document.getElementById('upiNameInput');
+  upiIdInput.value = upiId;
+  upiNameInput.value = upiName;
+  upiIdInput.addEventListener('input', e=>{
+    upiId = e.target.value.trim();
+    localStorage.setItem('teaKadai_upiId', upiId);
+    updateTotals();
+  });
+  upiNameInput.addEventListener('input', e=>{
+    upiName = e.target.value.trim();
+    localStorage.setItem('teaKadai_upiName', upiName);
+    updateTotals();
+  });
+
+  document.getElementById('addItemBtn').addEventListener('click', ()=>{
+    const newId = Math.max(0, ...menu.map(m=>m.id))+1;
+    menu.push({id:newId, name:'New Item', price:10});
+    saveMenu();
+    renderMenu();
+    renderAdmin();
+  });
+
+  // ---------- Init ----------
+  renderMenu();
+  renderBill();
+  setBillMeta();
+  document.getElementById('upiSection').innerHTML = '';
+</script>
+
+</body>
+</html>
